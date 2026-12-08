@@ -1,0 +1,12 @@
+torch
+torchvision
+transformers
+huggingface-hub
+tensorflow
+tensorflow-hub
+opencv-python-headless
+soundfile
+scipy
+scikit-learn
+psutil
+matplotlib

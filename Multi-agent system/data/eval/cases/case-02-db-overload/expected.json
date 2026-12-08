@@ -1,0 +1,10 @@
+{
+  "case_id": "case-02-db-overload",
+  "language": "en",
+  "expected_category": "database_overload",
+  "expected_severity": "SEV-1",
+  "expected_root_cause_keywords": ["orders-db", "lock", "connections"],
+  "expected_evidence_min": 4,
+  "expected_unknowns": ["affected_user_count"],
+  "expect_inconclusive": false
+}

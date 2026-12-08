@@ -1,0 +1,3 @@
+2026-11-28T10:14:55Z INFO service=orders-db msg="Active connections=18/100 cpu=22%"
+2026-11-28T10:16:05Z WARN service=orders-db msg="Connection churn spike from checkout-service pod-7f9b"
+2026-11-28T10:16:50Z ERROR service=orders-db msg="Idle-in-transaction session count reached 42"

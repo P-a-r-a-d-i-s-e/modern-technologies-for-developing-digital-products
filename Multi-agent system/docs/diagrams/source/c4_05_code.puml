@@ -1,0 +1,73 @@
+@startuml
+title Code Diagram — Core Pydantic Schemas and Router Classes
+
+class IncidentState <<TypedDict>> {
+  +incident_id: str
+  +run_id: str
+  +offline_mock: bool
+  +retry_count: int
+  +evidence_records: list[EvidenceRecord]
+  +triage_result: TriageResult
+  +investigation_result: InvestigationResult
+  +verification_result: VerificationResult
+  +postmortem_result: PostmortemResult
+  +validation_result: ValidationResult
+}
+
+class EvidenceRecord <<BaseModel>> {
+  +evidence_id: str
+  +source_file: str
+  +source_locator: str
+  +timestamp: str?
+  +timestamp_issue: str?
+  +service: str?
+  +severity: str?
+  +excerpt: str
+}
+
+class TriageResult <<BaseModel>> {
+  +incident_type: str
+  +severity: SeverityLevel
+  +affected_services: list[str]
+  +matched_rules: list[str]
+  +timestamp_anomalies: int
+}
+
+class InvestigationResult <<BaseModel>> {
+  +summary: str
+  +timeline: list[TimelineItem]
+  +hypotheses: list[RootCauseHypothesis]
+  +supporting_evidence_ids: list[str]
+  +unresolved_questions: list[str]
+  +confidence: ConfidenceLevel
+}
+
+class VerificationResult <<BaseModel>> {
+  +status: VerificationStatus
+  +unsupported_claims: list[str]
+  +invalid_evidence_ids: list[str]
+  +timeline_issues: list[str]
+  +required_changes: list[str]
+}
+
+class ModelRouter {
+  +settings: Settings
+  +validate_cross_family()
+  +check_ollama_health()
+  +generate_json(role, system_prompt, user_prompt)
+}
+
+class EpisodicMemoryStore {
+  +db_path: Path
+  +save_incident(confirmed_by_user=True)
+  +list_incidents(limit)
+  +search_incidents(query)
+}
+
+IncidentState *-- EvidenceRecord
+IncidentState *-- TriageResult
+IncidentState *-- InvestigationResult
+IncidentState *-- VerificationResult
+ModelRouter --> IncidentState : updates model_usage
+EpisodicMemoryStore --> IncidentState : provides episodic_context
+@enduml

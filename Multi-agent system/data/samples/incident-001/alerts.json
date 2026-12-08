@@ -1,0 +1,18 @@
+{
+  "alerts": [
+    {
+      "alertname": "CheckoutHigh5xxRate",
+      "service": "checkout-service",
+      "severity": "critical",
+      "startsAt": "2026-11-28T10:16:30Z",
+      "message": "5xx rate on checkout-service exceeded 40% threshold for 1m"
+    },
+    {
+      "alertname": "OrdersDbConnectionChurn",
+      "service": "orders-db",
+      "severity": "warning",
+      "startsAt": "2026-11-28T10:16:40Z",
+      "message": "orders-db observed rapid connection open/close churn"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shop-common-config
+data:
+  KAFKA_BOOTSTRAP_SERVERS: {{ .Values.global.kafkaBootstrap | quote }}
+  VALKEY_HOST: {{ .Values.global.valkeyHost | quote }}
+  VALKEY_PORT: {{ .Values.global.valkeyPort | quote }}
+  DB_USER: {{ .Values.global.postgresUser | quote }}
+  DB_PASS: {{ .Values.global.postgresPass | quote }}
+  CLICKHOUSE_URL: {{ .Values.global.clickhouseUrl | quote }}
+  CLICKHOUSE_DB: {{ .Values.global.clickhouseDb | quote }}
+  OTLP_ENDPOINT: {{ .Values.global.otlpEndpoint | quote }}
+  MANAGEMENT_TRACING_ENABLED: {{ .Values.global.tracingEnabled | quote }}
+  INVENTORY_BASE_URL: "http://{{ .Values.services.inventory.name }}.{{ .Release.Namespace }}.svc.cluster.local:{{ .Values.services.inventory.port }}"

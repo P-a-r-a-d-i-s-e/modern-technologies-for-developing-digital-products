@@ -1,0 +1,4 @@
+CREATE DATABASE orders_db;
+CREATE DATABASE inventory_db;
+GRANT ALL PRIVILEGES ON DATABASE orders_db TO shop;
+GRANT ALL PRIVILEGES ON DATABASE inventory_db TO shop;

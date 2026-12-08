@@ -1,0 +1,22 @@
+@startuml
+!include <C4/C4_Context>
+
+LAYOUT_WITH_LEGEND()
+
+title System Landscape — Incident Analyst Local Environment
+
+Person(engineer, "SRE / Support Engineer", "Investigates production incidents locally on Windows 10 Pro")
+
+Enterprise_Boundary(local_pc, "Local Workstation (Windows 10 Pro, 8 GB RAM)") {
+    System(incident_analyst, "Incident Analyst CLI", "Local Python multi-agent CLI using LangGraph, deterministic triage, and evidence validation")
+    System_Ext(ollama, "Ollama Local Runtime", "Runs one quantized open-weight LLM at a time on localhost:11434")
+    System_Ext(local_fs, "Local Incident Files & Reports", "Read-only input directories and restricted output postmortem directory")
+}
+
+System_Ext(model_registry, "Public Model Registry (One-Time Setup)", "Ollama Library / Hugging Face for downloading Apache-2.0 model weights")
+
+Rel(engineer, incident_analyst, "Runs CLI commands", "PowerShell")
+Rel(incident_analyst, local_fs, "Reads logs/context; writes postmortem & reports", "Local NTFS")
+Rel(incident_analyst, ollama, "Sequential JSON inference (keep_alive=0)", "HTTP 127.0.0.1:11434")
+Rel(engineer, model_registry, "Pulls weights once via scripts/pull_models.ps1", "HTTPS")
+@enduml

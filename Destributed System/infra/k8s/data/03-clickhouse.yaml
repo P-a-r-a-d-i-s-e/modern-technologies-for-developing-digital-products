@@ -1,0 +1,103 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: clickhouse-lowram-config
+  namespace: shop-data
+data:
+  low-ram.xml: |
+    <clickhouse>
+        <max_server_memory_usage>629145600</max_server_memory_usage>
+        <max_concurrent_queries>12</max_concurrent_queries>
+        <background_pool_size>4</background_pool_size>
+        <background_merges_mutations_concurrency_ratio>2</background_merges_mutations_concurrency_ratio>
+        <mark_cache_size>33554432</mark_cache_size>
+        <uncompressed_cache_size>16777216</uncompressed_cache_size>
+        <mlock_executable>false</mlock_executable>
+        <merge_tree>
+            <number_of_free_entries_in_pool_to_execute_mutation>2</number_of_free_entries_in_pool_to_execute_mutation>
+            <number_of_free_entries_in_pool_to_lower_max_size_of_merge>2</number_of_free_entries_in_pool_to_lower_max_size_of_merge>
+            <number_of_free_entries_in_pool_to_execute_optimize_entire_partition>2</number_of_free_entries_in_pool_to_execute_optimize_entire_partition>
+        </merge_tree>
+        <logger>
+            <level>warning</level>
+            <console>true</console>
+        </logger>
+        <asynchronous_metric_log remove="1"/>
+        <metric_log remove="1"/>
+        <trace_log remove="1"/>
+        <query_thread_log remove="1"/>
+        <prometheus>
+            <endpoint>/metrics</endpoint>
+            <port>9363</port>
+            <metrics>true</metrics>
+            <events>true</events>
+            <asynchronous_metrics>true</asynchronous_metrics>
+        </prometheus>
+    </clickhouse>
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: clickhouse
+  namespace: shop-data
+spec:
+  serviceName: clickhouse
+  replicas: 1
+  selector:
+    matchLabels:
+      app: clickhouse
+  template:
+    metadata:
+      labels:
+        app: clickhouse
+    spec:
+      containers:
+        - name: clickhouse
+          image: clickhouse/clickhouse-server:24.8-alpine
+          env:
+            - name: CLICKHOUSE_DB
+              value: "analytics"
+            - name: CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT
+              value: "1"
+          ports:
+            - name: http
+              containerPort: 8123
+            - name: metrics
+              containerPort: 9363
+          resources:
+            requests:
+              cpu: 100m
+              memory: 320Mi
+            limits:
+              cpu: 500m
+              memory: 700Mi
+          volumeMounts:
+            - name: lowram-cfg
+              mountPath: /etc/clickhouse-server/config.d/low-ram.xml
+              subPath: low-ram.xml
+            - name: ch-data
+              mountPath: /var/lib/clickhouse
+      volumes:
+        - name: lowram-cfg
+          configMap:
+            name: clickhouse-lowram-config
+        - name: ch-data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: clickhouse
+  namespace: shop-data
+  labels:
+    app: clickhouse
+spec:
+  ports:
+    - name: http
+      port: 8123
+      targetPort: 8123
+    - name: metrics
+      port: 9363
+      targetPort: 9363
+  selector:
+    app: clickhouse

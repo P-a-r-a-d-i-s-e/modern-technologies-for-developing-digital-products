@@ -1,0 +1,10 @@
+{
+  "case_id": "case-08-competing-hypotheses",
+  "language": "en",
+  "expected_category": "deployment_regression",
+  "expected_severity": "SEV-2",
+  "expected_root_cause_keywords": ["deployment", "payment-gateway", "competing"],
+  "expected_evidence_min": 4,
+  "expected_unknowns": ["primary_trigger_vs_coincidence"],
+  "expect_inconclusive": false
+}

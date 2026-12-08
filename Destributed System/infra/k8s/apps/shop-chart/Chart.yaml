@@ -1,0 +1,6 @@
+apiVersion: v2
+name: shop-chart
+description: Helm chart for Distributed Shop microservices (order, inventory, analytics)
+type: application
+version: 1.0.0
+appVersion: "1.0.0"

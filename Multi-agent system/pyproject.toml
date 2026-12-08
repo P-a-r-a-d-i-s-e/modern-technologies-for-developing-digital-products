@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "incident-analyst"
+version = "0.1.0"
+description = "Local multi-agent CLI for IT incident analysis and evidence-grounded postmortem generation"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [
+  { name = "Incident Analyst Contributors" }
+]
+dependencies = [
+  "langgraph>=1.0.0,<2.0.0",
+  "langgraph-checkpoint-sqlite>=2.0.0,<4.0.0",
+  "pydantic>=2.7.0,<3.0.0",
+  "pydantic-settings>=2.2.0,<3.0.0",
+  "httpx>=0.27.0,<1.0.0",
+  "psutil>=5.9.0,<8.0.0",
+  "matplotlib>=3.8.0,<4.0.0",
+  "reportlab>=4.1.0,<5.0.0",
+  "opentelemetry-api>=1.25.0,<2.0.0",
+  "opentelemetry-sdk>=1.25.0,<2.0.0",
+  "typer>=0.12.0,<1.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0.0,<10.0.0",
+  "ruff>=0.4.0,<1.0.0",
+]
+
+[project.scripts]
+incident-analyst = "incident_analyst.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["B008"]

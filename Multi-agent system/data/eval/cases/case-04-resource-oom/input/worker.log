@@ -1,0 +1,5 @@
+2026-11-28T13:10:00Z WARN service=worker-billing msg="heap usage 94% memory pressure rising"
+2026-11-28T13:10:30Z ERROR service=worker-billing msg="GC overhead limit exceeded due to heap exhaustion"
+2026-11-28T13:10:45Z CRITICAL service=worker-billing msg="Container OOMKilled exit_code=137 out of memory"
+2026-11-28T13:11:00Z ERROR service=worker-billing msg="Worker restart loop after OOMKilled"
+2026-11-28T13:11:15Z ERROR service=worker-billing msg="Queue backlog growing due to OOM restarts"

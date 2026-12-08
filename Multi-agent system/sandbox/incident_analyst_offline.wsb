@@ -1,0 +1,15 @@
+<Configuration>
+  <VGpu>Disable</VGpu>
+  <Networking>Disable</Networking>
+  <MappedFolders>
+    <MappedFolder>
+      <HostFolder>C:\path\to\incident-analyst</HostFolder>
+      <SandboxFolder>C:\Users\WDAGUtilityAccount\Desktop\incident-analyst</SandboxFolder>
+      <ReadOnly>true</ReadOnly>
+    </MappedFolder>
+  </MappedFolders>
+  <MemoryInMB>2048</MemoryInMB>
+  <LogonCommand>
+    <Command>powershell.exe -NoExit -Command "Write-Host 'Incident Analyst offline sandbox ready. Host folder is read-only. Copy to C:\work to run offline demo.'"</Command>
+  </LogonCommand>
+</Configuration>

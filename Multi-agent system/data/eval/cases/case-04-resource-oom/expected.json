@@ -1,0 +1,10 @@
+{
+  "case_id": "case-04-resource-oom",
+  "language": "en",
+  "expected_category": "resource_exhaustion",
+  "expected_severity": "SEV-1",
+  "expected_root_cause_keywords": ["oom", "memory", "heap"],
+  "expected_evidence_min": 3,
+  "expected_unknowns": ["memory_leak_commit"],
+  "expect_inconclusive": false
+}

@@ -1,0 +1,10 @@
+{
+  "case_id": "case-06-contradictory-events",
+  "language": "en",
+  "expected_category": "database_overload",
+  "expected_severity": "SEV-2",
+  "expected_root_cause_keywords": ["orders-db", "contradiction", "healthcheck"],
+  "expected_evidence_min": 3,
+  "expected_unknowns": ["why_healthcheck_stayed_200"],
+  "expect_inconclusive": false
+}

@@ -1,0 +1,136 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: victoriametrics
+  namespace: observability
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: victoriametrics
+  template:
+    metadata:
+      labels:
+        app: victoriametrics
+    spec:
+      containers:
+        - name: victoriametrics
+          image: victoriametrics/victoria-metrics:v1.106.1
+          args:
+            - "-storageDataPath=/vm-data"
+            - "-retentionPeriod=7d"
+            - "-memory.allowedPercent=60"
+          ports:
+            - name: http
+              containerPort: 8428
+          resources:
+            requests:
+              cpu: 30m
+              memory: 64Mi
+            limits:
+              cpu: 300m
+              memory: 192Mi
+          volumeMounts:
+            - name: vm-data
+              mountPath: /vm-data
+      volumes:
+        - name: vm-data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: victoriametrics
+  namespace: observability
+spec:
+  ports:
+    - name: http
+      port: 8428
+      targetPort: 8428
+  selector:
+    app: victoriametrics
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vmagent-config
+  namespace: observability
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 10s
+
+    scrape_configs:
+      - job_name: 'shop-microservices-and-envoy'
+        kubernetes_sd_configs:
+          - role: pod
+            namespaces:
+              names: ["shop"]
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+            action: keep
+            regex: true
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
+            action: replace
+            target_label: __metrics_path__
+            regex: (.+)
+          - source_labels: [__address__, __meta_kubernetes_pod_annotation_prometheus_io_port]
+            action: replace
+            regex: ([^:]+)(?::\d+)?;(\d+)
+            replacement: $1:$2
+            target_label: __address__
+          - source_labels: [__meta_kubernetes_pod_label_app]
+            target_label: app
+          - source_labels: [__meta_kubernetes_pod_name]
+            target_label: pod
+
+      - job_name: 'istio-ingressgateway'
+        metrics_path: /stats/prometheus
+        static_configs:
+          - targets: ['istio-ingressgateway.istio-system.svc.cluster.local:15020']
+
+      - job_name: 'kafka-exporter'
+        static_configs:
+          - targets: ['kafka-exporter.shop-data.svc.cluster.local:9308']
+
+      - job_name: 'clickhouse'
+        static_configs:
+          - targets: ['clickhouse.shop-data.svc.cluster.local:9363']
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vmagent
+  namespace: observability
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: vmagent
+  template:
+    metadata:
+      labels:
+        app: vmagent
+    spec:
+      serviceAccountName: vmagent
+      containers:
+        - name: vmagent
+          image: victoriametrics/vmagent:v1.106.1
+          args:
+            - "-promscrape.config=/etc/vmagent/prometheus.yml"
+            - "-remoteWrite.url=http://victoriametrics.observability.svc.cluster.local:8428/api/v1/write"
+            - "-memory.allowedPercent=60"
+          resources:
+            requests:
+              cpu: 20m
+              memory: 48Mi
+            limits:
+              cpu: 200m
+              memory: 112Mi
+          volumeMounts:
+            - name: config
+              mountPath: /etc/vmagent
+      volumes:
+        - name: config
+          configMap:
+            name: vmagent-config

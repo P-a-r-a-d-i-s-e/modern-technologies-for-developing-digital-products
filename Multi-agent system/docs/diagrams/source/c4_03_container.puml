@@ -1,0 +1,28 @@
+@startuml
+!include <C4/C4_Container>
+
+LAYOUT_WITH_LEGEND()
+
+title Container Diagram — Incident Analyst
+
+Person(user, "Engineer", "Runs CLI commands")
+
+System_Boundary(ia_boundary, "Incident Analyst CLI Application") {
+    Container(cli, "Typer CLI & Workflow Engine", "Python 3.11 + LangGraph", "Parses commands, manages StateGraph transitions, and enforces bounded retry")
+    Container(ingestion, "Ingestion & Deterministic Triage", "Python + Pydantic", "Validates paths, parses 5 formats, redacts secrets, builds Evidence Registry, classifies rules")
+    Container(knowledge, "Knowledge, Skills & Prompts", "Markdown Files", "SOUL, operating principles, evidence policy, 5 SKILL.md files, 3 system prompts")
+    ContainerDb(memory_db, "Working & Episodic Memory", "SQLite + FTS5", "LangGraph SqliteSaver checkpoints and user-confirmed incident archive")
+    ContainerDb(obs_store, "Local Observability Store", "OpenTelemetry + JSONL + SQLite + Matplotlib", "Spans, structured logs, alerts, psutil metrics, static PNG charts")
+    Container(reporter, "PDF Report Builder", "ReportLab", "Renders Incident_Analyst_Report.pdf with Cyrillic fonts and embedded C4 PNGs")
+}
+
+System_Ext(ollama, "Ollama Local HTTP API", "127.0.0.1:11434")
+
+Rel(user, cli, "CLI commands", "Terminal")
+Rel(cli, ingestion, "Calls intake, parsing, triage")
+Rel(cli, knowledge, "Loads prompts, skills, and policies")
+Rel(cli, memory_db, "Saves checkpoints & searches episodic FTS5")
+Rel(cli, obs_store, "Records spans, metrics, alerts, trajectories")
+Rel(cli, ollama, "Sequential JSON calls via ModelRouter", "HTTP")
+Rel(cli, reporter, "Builds PDF report")
+@enduml

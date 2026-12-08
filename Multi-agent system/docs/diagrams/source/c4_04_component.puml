@@ -1,0 +1,32 @@
+@startuml
+!include <C4/C4_Component>
+
+LAYOUT_WITH_LEGEND()
+
+title Component Diagram — Python CLI & Multi-Agent Core
+
+Container_Boundary(core, "incident_analyst Package") {
+    Component(cli, "cli.py", "Typer", "Exposes doctor, demo, analyze, eval, models, memory, observability, report")
+    Component(graph, "graph.py", "LangGraph StateGraph", "Controls Intake -> Triage -> Investigator -> Verifier -> Postmortem -> Validation")
+    Component(loader, "ingestion/", "Python + Regex", "Path confinement, 5 parsers, secret redaction, EV-XXXX Evidence Registry")
+    Component(triage, "triage/rules.py", "Deterministic Rules", "Classifies incident_type and severity without an LLM")
+    Component(inv, "agents/investigator.py", "LLM Agent", "Builds timeline and root-cause hypotheses with EV citations")
+    Component(ver, "agents/verifier.py", "Cross-Family LLM Agent", "Audits claims, timestamps, contradictions, and EV IDs")
+    Component(pm, "agents/postmortem.py", "LLM Agent + Validator", "Produces 15-section postmortem and verifies required sections")
+    Component(router, "models/router.py", "ModelRouter", "Sequential Ollama HTTP client + FakeOfflineBackend for --offline demo")
+    Component(tools, "tools/", "Typed Python Functions", "Restricted file, evidence search/validation, and report output tools")
+}
+
+Rel(cli, graph, "Invokes workflow")
+Rel(graph, loader, "1. Intake & Normalize")
+Rel(graph, triage, "2. Classify")
+Rel(graph, inv, "3. Investigate")
+Rel(graph, ver, "4. Verify")
+Rel(graph, pm, "5. Postmortem & Validate")
+Rel(inv, router, "Uses qwen3:0.6b")
+Rel(ver, router, "Uses granite3.3:2b")
+Rel(pm, router, "Uses qwen3:0.6b")
+Rel(inv, tools, "Calls search_evidence")
+Rel(ver, tools, "Calls validate_evidence_references")
+Rel(pm, tools, "Calls write_postmortem")
+@enduml

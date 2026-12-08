@@ -1,0 +1,41 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.services.inventory.name }}
+  labels:
+    app: {{ .Values.services.inventory.name }}
+spec:
+  ports:
+    - name: http
+      port: {{ .Values.services.inventory.port }}
+      targetPort: {{ .Values.services.inventory.port }}
+  selector:
+    app: {{ .Values.services.inventory.name }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.services.order.name }}
+  labels:
+    app: {{ .Values.services.order.name }}
+spec:
+  ports:
+    - name: http
+      port: {{ .Values.services.order.port }}
+      targetPort: {{ .Values.services.order.port }}
+  selector:
+    app: {{ .Values.services.order.name }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.services.analytics.name }}
+  labels:
+    app: {{ .Values.services.analytics.name }}
+spec:
+  ports:
+    - name: http
+      port: {{ .Values.services.analytics.port }}
+      targetPort: {{ .Values.services.analytics.port }}
+  selector:
+    app: {{ .Values.services.analytics.name }}

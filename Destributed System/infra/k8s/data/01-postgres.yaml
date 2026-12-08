@@ -1,0 +1,74 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-init
+  namespace: shop-data
+data:
+  init.sql: |
+    CREATE DATABASE orders_db;
+    CREATE DATABASE inventory_db;
+    GRANT ALL PRIVILEGES ON DATABASE orders_db TO shop;
+    GRANT ALL PRIVILEGES ON DATABASE inventory_db TO shop;
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+  namespace: shop-data
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          args: ["-c", "shared_buffers=48MB", "-c", "max_connections=50"]
+          env:
+            - name: POSTGRES_USER
+              value: "shop"
+            - name: POSTGRES_PASSWORD
+              value: "shop"
+            - name: POSTGRES_DB
+              value: "postgres"
+          ports:
+            - containerPort: 5432
+          resources:
+            requests:
+              cpu: 50m
+              memory: 96Mi
+            limits:
+              cpu: 300m
+              memory: 180Mi
+          volumeMounts:
+            - name: init-sql
+              mountPath: /docker-entrypoint-initdb.d
+            - name: pg-data
+              mountPath: /var/lib/postgresql/data
+      volumes:
+        - name: init-sql
+          configMap:
+            name: postgres-init
+        - name: pg-data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: shop-data
+  labels:
+    app: postgres
+spec:
+  ports:
+    - name: tcp-postgres
+      port: 5432
+      targetPort: 5432
+  selector:
+    app: postgres

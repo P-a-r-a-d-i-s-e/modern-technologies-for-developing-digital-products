@@ -1,0 +1,67 @@
+global:
+  kafkaBootstrap: "kafka.shop-data.svc.cluster.local:9092"
+  valkeyHost: "valkey.shop-data.svc.cluster.local"
+  valkeyPort: "6379"
+  postgresHost: "postgres.shop-data.svc.cluster.local"
+  postgresPort: "5432"
+  postgresUser: "shop"
+  postgresPass: "shop"
+  clickhouseUrl: "http://clickhouse.shop-data.svc.cluster.local:8123"
+  clickhouseDb: "analytics"
+  otlpEndpoint: "http://jaeger.observability.svc.cluster.local:4318/v1/traces"
+  tracingEnabled: "true"
+
+services:
+  inventory:
+    name: inventory-service
+    image: shop/inventory-service:1.0.0
+    port: 8082
+    replicas: 1
+    javaToolOptions: "-XX:+UseSerialGC -Xms64m -Xmx160m -XX:MaxMetaspaceSize=160m -Xss256k"
+    resources:
+      requests:
+        cpu: 80m
+        memory: 224Mi
+      limits:
+        cpu: 600m
+        memory: 384Mi
+    hpa:
+      enabled: true
+      minReplicas: 1
+      maxReplicas: 2
+      cpuTargetUtilization: 75
+
+  order:
+    name: order-service
+    image: shop/order-service:1.0.0
+    port: 8081
+    replicas: 1
+    javaToolOptions: "-XX:+UseSerialGC -Xms64m -Xmx160m -XX:MaxMetaspaceSize=160m -Xss256k"
+    resources:
+      requests:
+        cpu: 80m
+        memory: 224Mi
+      limits:
+        cpu: 600m
+        memory: 384Mi
+    hpa:
+      enabled: true
+      minReplicas: 1
+      maxReplicas: 2
+      cpuTargetUtilization: 75
+
+  analytics:
+    name: analytics-audit-service
+    image: shop/analytics-audit-service:1.0.0
+    port: 8083
+    replicas: 1
+    javaToolOptions: "-XX:+UseSerialGC -Xms64m -Xmx144m -XX:MaxMetaspaceSize=144m -Xss256k"
+    resources:
+      requests:
+        cpu: 60m
+        memory: 192Mi
+      limits:
+        cpu: 500m
+        memory: 320Mi
+    hpa:
+      enabled: false

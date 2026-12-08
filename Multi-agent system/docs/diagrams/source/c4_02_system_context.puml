@@ -1,0 +1,20 @@
+@startuml
+!include <C4/C4_Context>
+
+LAYOUT_WITH_LEGEND()
+
+title System Context — Incident Analyst
+
+Person(user, "Engineer", "Supplies incident folder and reviews postmortem.md")
+
+System(ia, "Incident Analyst CLI", "Deterministic ingestion, rule-based triage, 3-agent LangGraph workflow, local memory, observability, and PDF reporting")
+
+System_Ext(ollama, "Ollama Server", "Serves qwen3:0.6b and granite3.3:2b sequentially via localhost API")
+System_Ext(input_dir, "Incident Input Folder", "Untrusted .log, .txt, .json, .csv, .md files (read-only)")
+System_Ext(output_dir, "Reports & Docs Output", "postmortem.md, analysis.json, evidence.json, execution.json, PDF")
+
+Rel(user, ia, "Executes analyze / demo / eval / doctor", "CLI")
+Rel(ia, input_dir, "Discovers, parses, and redacts files", "Restricted FS")
+Rel(ia, ollama, "Invokes Investigator, Verifier, Postmortem", "HTTP JSON")
+Rel(ia, output_dir, "Writes validated postmortem and telemetry", "Local FS")
+@enduml

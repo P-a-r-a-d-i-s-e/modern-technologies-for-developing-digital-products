@@ -1,0 +1,27 @@
+@startuml
+title Sequence 2 — Verification REVISE and Bounded Single Retry
+
+actor Engineer
+participant "CLI & LangGraph" as Graph
+participant "Investigator\n(qwen3:0.6b)" as Inv
+participant "Verifier\n(granite3.3:2b)" as Ver
+participant "Postmortem\n(qwen3:0.6b)" as PM
+
+Engineer -> Graph : incident-analyst analyze <dir>
+Graph -> Inv : initial investigation (retry_count = 0)
+Inv --> Graph : InvestigationResult (contains invalid or unsupported claim)
+Graph -> Ver : audit InvestigationResult + deterministic EV check
+Ver --> Graph : status = REVISE, required_changes = [...]
+Note right of Graph : Conditional edge checks retry_count == 0
+Graph -> Inv : retry investigation with required_changes (retry_count = 1)
+Inv --> Graph : revised InvestigationResult
+Graph -> Ver : re-audit revised InvestigationResult
+alt Revised analysis passes
+    Ver --> Graph : status = PASS
+    Graph -> PM : generate verified postmortem.md
+else Still REVISE after retry_count == 1
+    Ver --> Graph : status = REVISE (retry limit reached)
+    Graph -> PM : generate INCONCLUSIVE postmortem.md
+end
+PM --> Engineer : validated output + execution.json (retry_count = 1)
+@enduml

@@ -1,0 +1,12 @@
+services:
+  haproxy-edge:
+    image: haproxy:3.0-alpine
+    container_name: shop-haproxy-edge
+    ports:
+      - "8080:8080"
+      - "8404:8404"
+    volumes:
+      - ./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    mem_limit: 48m

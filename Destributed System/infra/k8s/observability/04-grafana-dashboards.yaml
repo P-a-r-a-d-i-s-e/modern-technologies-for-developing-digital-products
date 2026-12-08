@@ -1,0 +1,176 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboards
+  namespace: observability
+data:
+  01-system-jvm.json: |
+    {
+      "title": "01. System, JVM & Valkey Cache",
+      "uid": "shop-system-jvm",
+      "schemaVersion": 39,
+      "version": 1,
+      "refresh": "10s",
+      "time": { "from": "now-15m", "to": "now" },
+      "panels": [
+        {
+          "id": 1,
+          "type": "timeseries",
+          "title": "JVM Heap Used (MB)",
+          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+          "targets": [
+            {
+              "datasource": { "type": "prometheus", "uid": "victoriametrics" },
+              "expr": "sum by (application) (jvm_memory_used_bytes{area=\"heap\"}) / 1024 / 1024",
+              "legendFormat": "{{application}}"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "type": "timeseries",
+          "title": "Valkey Cache Hit vs Miss Rate (req/s)",
+          "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+          "targets": [
+            {
+              "datasource": { "type": "prometheus", "uid": "victoriametrics" },
+              "expr": "sum by (result) (rate(inventory_cache_requests_total[1m]))",
+              "legendFormat": "cache_{{result}}"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "type": "timeseries",
+          "title": "Orders Created / Reserved / Rejected (rate/s)",
+          "gridPos": { "h": 8, "w": 24, "x": 0, "y": 8 },
+          "targets": [
+            {
+              "datasource": { "type": "prometheus", "uid": "victoriametrics" },
+              "expr": "sum by (stage) (rate(shop_orders_total[1m]))",
+              "legendFormat": "{{stage}}"
+            }
+          ]
+        }
+      ]
+    }
+  02-kafka-eda.json: |
+    {
+      "title": "02. Kafka Latency, Consumer Lag & ClickHouse EDA",
+      "uid": "shop-kafka-eda",
+      "schemaVersion": 39,
+      "version": 1,
+      "refresh": "10s",
+      "time": { "from": "now-15m", "to": "now" },
+      "panels": [
+        {
+          "id": 1,
+          "type": "timeseries",
+          "title": "EDA End-to-End Kafka -> ClickHouse Latency (p95 / p50, sec)",
+          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+          "targets": [
+            {
+              "datasource": { "type": "prometheus", "uid": "victoriametrics" },
+              "expr": "histogram_quantile(0.95, sum by (le) (rate(eda_event_e2e_latency_seconds_bucket[1m])))",
+              "legendFormat": "p95"
+            },
+            {
+              "datasource": { "type": "prometheus", "uid": "victoriametrics" },
+              "expr": "histogram_quantile(0.50, sum by (le) (rate(eda_event_e2e_latency_seconds_bucket[1m])))",
+              "legendFormat": "p50"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "type": "timeseries",
+          "title": "Kafka Consumer Group Lag (Заполнение очередей)",
+          "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+          "targets": [
+            {
+              "datasource": { "type": "prometheus", "uid": "victoriametrics" },
+              "expr": "sum by (consumergroup, topic) (kafka_consumergroup_lag)",
+              "legendFormat": "{{consumergroup}} ({{topic}})"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "type": "timeseries",
+          "title": "Kafka Topic Current Offset & ClickHouse Ingestion Rate",
+          "gridPos": { "h": 8, "w": 24, "x": 0, "y": 8 },
+          "targets": [
+            {
+              "datasource": { "type": "prometheus", "uid": "victoriametrics" },
+              "expr": "sum by (topic) (kafka_topic_partition_current_offset)",
+              "legendFormat": "offset:{{topic}}"
+            },
+            {
+              "datasource": { "type": "prometheus", "uid": "victoriametrics" },
+              "expr": "rate(analytics_clickhouse_events_ingested_total[1m])",
+              "legendFormat": "clickhouse_inserts/s"
+            }
+          ]
+        }
+      ]
+    }
+  03-traffic-resilience.json: |
+    {
+      "title": "03. Traffic, Rate Limiter (429) & Istio Circuit Breaker",
+      "uid": "shop-traffic-resilience",
+      "schemaVersion": 39,
+      "version": 1,
+      "refresh": "5s",
+      "time": { "from": "now-15m", "to": "now" },
+      "panels": [
+        {
+          "id": 1,
+          "type": "timeseries",
+          "title": "Ingress Gateway HTTP Statuses (2xx / 429 Rate Limit / 5xx)",
+          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+          "targets": [
+            {
+              "datasource": { "type": "prometheus", "uid": "victoriametrics" },
+              "expr": "sum by (response_code) (rate(istio_requests_total{reporter=\"source\", app=\"istio-ingressgateway\"}[1m]))",
+              "legendFormat": "HTTP {{response_code}}"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "type": "timeseries",
+          "title": "Envoy Rate Limiter Over-Limit vs OK",
+          "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+          "targets": [
+            {
+              "datasource": { "type": "prometheus", "uid": "victoriametrics" },
+              "expr": "rate(envoy_http_ratelimit_over_limit[1m])",
+              "legendFormat": "429_over_limit/s"
+            },
+            {
+              "datasource": { "type": "prometheus", "uid": "victoriametrics" },
+              "expr": "rate(envoy_http_ratelimit_ok[1m])",
+              "legendFormat": "allowed/s"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "type": "timeseries",
+          "title": "Istio Circuit Breaker: Outlier Ejections & Mesh 5xx",
+          "gridPos": { "h": 8, "w": 24, "x": 0, "y": 8 },
+          "targets": [
+            {
+              "datasource": { "type": "prometheus", "uid": "victoriametrics" },
+              "expr": "max by (cluster_name) (envoy_cluster_outlier_detection_ejections_active{cluster_name=~\".*inventory-service.*\"})",
+              "legendFormat": "active_ejections:{{cluster_name}}"
+            },
+            {
+              "datasource": { "type": "prometheus", "uid": "victoriametrics" },
+              "expr": "sum by (response_code, response_flags) (rate(istio_requests_total{destination_service_name=\"inventory-service\", response_code=~\"5.*\"}[1m]))",
+              "legendFormat": "mesh {{response_code}} ({{response_flags}})"
+            }
+          ]
+        }
+      ]
+    }

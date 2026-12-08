@@ -1,0 +1,2 @@
+2026-11-28T14:00:00Z ERROR service=search-service msg="Request failed with unknown internal error; stacktrace truncated"
+NOTE: application debug logs were rotated prior to export

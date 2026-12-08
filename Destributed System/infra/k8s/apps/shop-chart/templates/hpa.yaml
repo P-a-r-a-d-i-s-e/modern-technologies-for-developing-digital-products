@@ -1,0 +1,41 @@
+{{- if .Values.services.inventory.hpa.enabled }}
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ .Values.services.inventory.name }}-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ .Values.services.inventory.name }}
+  minReplicas: {{ .Values.services.inventory.hpa.minReplicas }}
+  maxReplicas: {{ .Values.services.inventory.hpa.maxReplicas }}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: {{ .Values.services.inventory.hpa.cpuTargetUtilization }}
+---
+{{- end }}
+{{- if .Values.services.order.hpa.enabled }}
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ .Values.services.order.name }}-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ .Values.services.order.name }}
+  minReplicas: {{ .Values.services.order.hpa.minReplicas }}
+  maxReplicas: {{ .Values.services.order.hpa.maxReplicas }}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: {{ .Values.services.order.hpa.cpuTargetUtilization }}
+{{- end }}

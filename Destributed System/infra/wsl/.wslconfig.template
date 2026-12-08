@@ -1,0 +1,15 @@
+# Скопировать в C:\Users\<ВАШ_ПОЛЬЗОВАТЕЛЬ>\.wslconfig
+# После изменения выполнить в PowerShell: wsl --shutdown
+# Критично для машины с 8 ГБ ОЗУ, чтобы WSL2/Docker Desktop не вызвали зависание Windows 10.
+
+[wsl2]
+memory=4800MB
+processors=4
+swap=4GB
+swapFile=C:\\temp\\wsl-swap.vhdx
+localhostForwarding=true
+pageReporting=true
+
+[experimental]
+autoMemoryReclaim=gradual
+sparseVhd=true

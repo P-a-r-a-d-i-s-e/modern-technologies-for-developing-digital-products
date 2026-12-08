@@ -1,0 +1,24 @@
+@startuml
+title Sequence 3 — Insufficient Evidence and Inconclusive Postmortem
+
+actor Engineer
+participant "CLI & LangGraph" as Graph
+participant "Ingestion & Triage" as Intake
+participant "Investigator\n(qwen3:0.6b)" as Inv
+participant "Verifier\n(granite3.3:2b)" as Ver
+participant "Inconclusive Postmortem" as PM
+participant "Validator" as Val
+
+Engineer -> Graph : incident-analyst analyze <sparse_dir>
+Graph -> Intake : parse sparse or ambiguous logs
+Intake --> Graph : TriageResult (undetermined / UNKNOWN)
+Graph -> Inv : analyze sparse EvidenceRegistry
+Inv --> Graph : InvestigationResult (confidence=low, unresolved_questions)
+Graph -> Ver : audit evidence sufficiency
+Ver --> Graph : status = INSUFFICIENT_EVIDENCE, missing_evidence = [...]
+Note right of Graph : Conditional edge skips retry and routes to Inconclusive Postmortem
+Graph -> PM : generate 15-section INCONCLUSIVE postmortem
+PM --> Graph : markdown with Unknown / Not established disclosures
+Graph -> Val : validate 15 sections & citations
+Val --> Engineer : INCONCLUSIVE postmortem.md + alert recorded
+@enduml

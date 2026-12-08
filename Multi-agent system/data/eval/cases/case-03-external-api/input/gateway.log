@@ -1,0 +1,4 @@
+2026-11-28T12:05:00Z WARN service=api-gateway msg="upstream payment-gateway returned HTTP 502"
+2026-11-28T12:05:10Z ERROR service=checkout-service msg="upstream payment-gateway HTTP 503 Service Unavailable"
+2026-11-28T12:05:20Z ERROR service=checkout-service msg="circuit breaker open for payment-gateway"
+2026-11-28T12:05:35Z ERROR service=checkout-service msg="upstream timeout calling payment-gateway"

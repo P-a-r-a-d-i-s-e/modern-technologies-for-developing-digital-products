@@ -1,0 +1,40 @@
+services:
+  edge-master:
+    image: alpine:3.20
+    container_name: keepalived-master
+    cap_add:
+      - NET_ADMIN
+      - NET_BROADCAST
+    networks:
+      vrrp_net:
+        ipv4_address: 172.28.0.10
+    volumes:
+      - ./keepalived-master.conf:/etc/keepalived/keepalived.conf:ro
+    command: >
+      sh -c "apk add --no-cache keepalived haproxy &&
+      haproxy -f /dev/null -D || true;
+      keepalived -n -l -f /etc/keepalived/keepalived.conf"
+    mem_limit: 40m
+
+  edge-backup:
+    image: alpine:3.20
+    container_name: keepalived-backup
+    cap_add:
+      - NET_ADMIN
+      - NET_BROADCAST
+    networks:
+      vrrp_net:
+        ipv4_address: 172.28.0.11
+    volumes:
+      - ./keepalived-backup.conf:/etc/keepalived/keepalived.conf:ro
+    command: >
+      sh -c "apk add --no-cache keepalived haproxy &&
+      keepalived -n -l -f /etc/keepalived/keepalived.conf"
+    mem_limit: 40m
+
+networks:
+  vrrp_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24

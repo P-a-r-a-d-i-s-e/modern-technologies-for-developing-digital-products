@@ -1,0 +1,5 @@
+2026-11-28T10:15:00Z INFO service=checkout-service msg="Deploy v2.14.0 started"
+2026-11-28T10:15:30Z ERROR service=checkout-service msg="Deploy v2.14.0 regression: PoolExhaustedError max_pool=2"
+2026-11-28T10:16:00Z CRITICAL service=checkout-service msg="5xx spike 48% after release v2.14.0"
+2026-11-28T10:16:20Z ERROR service=checkout-service msg="Checkout failing for requests"
+2026-11-28T10:16:40Z ERROR service=checkout-service msg="Timeout acquiring DB connection"

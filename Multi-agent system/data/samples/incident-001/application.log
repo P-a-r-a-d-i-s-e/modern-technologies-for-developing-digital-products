@@ -1,0 +1,6 @@
+2026-11-28T10:12:04Z INFO service=checkout-service msg="Healthcheck OK pool_size=20"
+2026-11-28T10:15:12Z INFO service=checkout-service msg="Reloading configuration for release v2.14.0"
+2026-11-28T10:15:40Z WARN service=checkout-service msg="DB pool wait time exceeded 1500ms Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJkZW1vIn0.sig1234"
+2026-11-28T10:16:02Z ERROR service=checkout-service msg="PoolExhaustedError: Timeout waiting for connection from orders-db (max_pool=2)"
+2026-11-28T10:16:15Z ERROR service=checkout-service msg="HTTP 500 on POST /api/v1/checkout err=PoolExhaustedError"
+2026-11-28T10:16:45Z CRITICAL service=checkout-service msg="Error rate exceeded 45% on POST /api/v1/checkout"

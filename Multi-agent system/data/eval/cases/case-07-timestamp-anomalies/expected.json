@@ -1,0 +1,10 @@
+{
+  "case_id": "case-07-timestamp-anomalies",
+  "language": "en",
+  "expected_category": "external_dependency_failure",
+  "expected_severity": "SEV-3",
+  "expected_root_cause_keywords": ["timestamp", "upstream", "504"],
+  "expected_evidence_min": 3,
+  "expected_unknowns": ["exact_start_time"],
+  "expect_inconclusive": false
+}

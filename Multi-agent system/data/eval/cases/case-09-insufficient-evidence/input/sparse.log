@@ -1,0 +1,2 @@
+2026-11-28T18:00:00Z INFO service=search-service msg="Worker started normally"
+2026-11-28T18:05:00Z INFO service=search-service msg="Periodic heartbeat OK"

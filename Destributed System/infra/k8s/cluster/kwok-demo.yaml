@@ -1,0 +1,62 @@
+apiVersion: v1
+kind: Node
+metadata:
+  name: kwok-worker-1
+  annotations:
+    kwok.x-k8s.io/node: fake
+  labels:
+    beta.kubernetes.io/arch: amd64
+    beta.kubernetes.io/os: linux
+    kubernetes.io/arch: amd64
+    kubernetes.io/hostname: kwok-worker-1
+    kubernetes.io/os: linux
+    kubernetes.io/role: agent
+    type: kwok
+spec:
+  taints:
+    - effect: NoSchedule
+      key: kwok.x-k8s.io/node
+      value: fake
+status:
+  allocatable:
+    cpu: 4
+    memory: 8Gi
+    pods: 110
+  capacity:
+    cpu: 4
+    memory: 8Gi
+    pods: 110
+  nodeInfo:
+    architecture: amd64
+    kubeProxyVersion: fake
+    kubeletVersion: fake
+    operatingSystem: linux
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kwok-scale-demo
+  namespace: default
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: kwok-scale-demo
+  template:
+    metadata:
+      labels:
+        app: kwok-scale-demo
+    spec:
+      tolerations:
+        - key: kwok.x-k8s.io/node
+          operator: Exists
+          effect: NoSchedule
+      nodeSelector:
+        type: kwok
+      containers:
+        - name: fake-worker
+          image: fake-image:latest
+          resources:
+            requests:
+              cpu: 250m
+              memory: 256Mi

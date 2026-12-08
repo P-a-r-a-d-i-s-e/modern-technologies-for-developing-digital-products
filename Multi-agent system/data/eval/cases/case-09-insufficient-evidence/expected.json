@@ -1,0 +1,10 @@
+{
+  "case_id": "case-09-insufficient-evidence",
+  "language": "en",
+  "expected_category": "undetermined",
+  "expected_severity": "UNKNOWN",
+  "expected_root_cause_keywords": ["insufficient", "unknown"],
+  "expected_evidence_min": 1,
+  "expected_unknowns": ["root_cause", "severity", "impact"],
+  "expect_inconclusive": true
+}

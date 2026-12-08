@@ -1,0 +1,4 @@
+2026-11-28T16:05:00Z ERROR service=auth-service msg="upstream idp-external HTTP 504 gateway timeout"
+ERROR service=auth-service msg="JWT JWKS refresh failed (missing timestamp)"
+not-a-timestamp WARN service=auth-service msg="retry queue growing"
+2026-11-28T16:02:00Z INFO service=auth-service msg="Clock skew observed on host-b"

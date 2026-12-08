@@ -1,0 +1,71 @@
+apiVersion: networking.istio.io/v1beta1
+kind: Gateway
+metadata:
+  name: shop-gateway
+  namespace: shop
+spec:
+  selector:
+    istio: ingressgateway
+  servers:
+    - port:
+        number: 80
+        name: http
+        protocol: HTTP
+      hosts:
+        - "*"
+---
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: shop-api-routes
+  namespace: shop
+spec:
+  hosts:
+    - "*"
+  gateways:
+    - shop-gateway
+  http:
+    - match:
+        - uri:
+            prefix: /api/v1/orders
+      route:
+        - destination:
+            host: order-service.shop.svc.cluster.local
+            port:
+              number: 8081
+    - match:
+        - uri:
+            prefix: /api/v1/inventory
+      route:
+        - destination:
+            host: inventory-service.shop.svc.cluster.local
+            port:
+              number: 8082
+    - match:
+        - uri:
+            prefix: /api/v1/analytics
+      route:
+        - destination:
+            host: analytics-audit-service.shop.svc.cluster.local
+            port:
+              number: 8083
+---
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: inventory-internal-mesh
+  namespace: shop
+spec:
+  hosts:
+    - inventory-service.shop.svc.cluster.local
+  http:
+    - timeout: 2.5s
+      retries:
+        attempts: 2
+        perTryTimeout: 1s
+        retryOn: 5xx,connect-failure,refused-stream,reset
+      route:
+        - destination:
+            host: inventory-service.shop.svc.cluster.local
+            port:
+              number: 8082

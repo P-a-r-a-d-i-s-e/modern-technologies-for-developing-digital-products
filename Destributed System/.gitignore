@@ -1,0 +1,29 @@
+# Compiled artifacts & Maven
+target/
+*.jar
+*.war
+*.ear
+*.class
+.mvn/timing.properties
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Python / Locust
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Kubernetes / Helm / Local secrets
+*.kubeconfig
+.env
+*.local.yaml

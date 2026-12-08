@@ -1,0 +1,4 @@
+2026-11-28T17:00:00Z INFO service=checkout-service msg="Deploy v2.15.0 completed"
+2026-11-28T17:00:20Z ERROR service=checkout-service msg="upstream payment-gateway returned 503"
+2026-11-28T17:00:40Z ERROR service=checkout-service msg="HTTP client TLS handshake failed after release v2.15.0"
+2026-11-28T17:01:00Z WARN service=api-gateway msg="Latency elevated on checkout route"

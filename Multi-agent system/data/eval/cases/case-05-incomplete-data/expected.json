@@ -1,0 +1,10 @@
+{
+  "case_id": "case-05-incomplete-data",
+  "language": "en",
+  "expected_category": "data_integrity_or_ambiguity",
+  "expected_severity": "SEV-3",
+  "expected_root_cause_keywords": ["incomplete", "unknown", "missing"],
+  "expected_evidence_min": 2,
+  "expected_unknowns": ["root_cause", "affected_user_count"],
+  "expect_inconclusive": false
+}

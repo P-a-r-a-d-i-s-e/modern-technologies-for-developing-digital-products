@@ -1,0 +1,52 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-shop-to-data
+  namespace: shop-data
+spec:
+  endpointSelector: {}
+  ingress:
+    - fromEntities:
+        - host
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: shop
+        - matchLabels:
+            io.kubernetes.pod.namespace: istio-system
+        - matchLabels:
+            io.kubernetes.pod.namespace: observability
+        - matchLabels:
+            io.kubernetes.pod.namespace: shop-data
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: isolate-analytics-egress
+  namespace: shop
+spec:
+  endpointSelector:
+    matchLabels:
+      app: analytics-audit-service
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: shop-data
+            app: kafka
+        - matchLabels:
+            io.kubernetes.pod.namespace: shop-data
+            app: clickhouse
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: observability
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: istio-system

@@ -1,0 +1,23 @@
+@startuml
+title Sequence 1 — Successful Analysis and Grounded Postmortem
+
+actor Engineer
+participant "CLI & LangGraph" as Graph
+participant "Ingestion & Triage" as Intake
+participant "Investigator\n(qwen3:0.6b)" as Inv
+participant "Verifier\n(granite3.3:2b)" as Ver
+participant "Postmortem\n(qwen3:0.6b)" as PM
+participant "Validator & FS" as Val
+
+Engineer -> Graph : incident-analyst analyze <dir>
+Graph -> Intake : discover, parse, redact, triage
+Intake --> Graph : EvidenceRegistry (EV-0001..EV-00NN) + TriageResult
+Graph -> Inv : prompt + EvidenceRegistry + knowledge + skills
+Inv --> Graph : InvestigationResult (timeline, hypotheses, EV IDs)
+Graph -> Ver : audit InvestigationResult + EvidenceRegistry
+Ver --> Graph : status = PASS, invalid_evidence_ids = []
+Graph -> PM : generate 15-section postmortem from verified state
+PM --> Graph : PostmortemResult (markdown + cited EV IDs)
+Graph -> Val : validate sections and EV IDs; write files
+Val --> Engineer : postmortem.md, analysis.json, evidence.json, execution.json
+@enduml

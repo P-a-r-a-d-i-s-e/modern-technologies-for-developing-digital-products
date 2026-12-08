@@ -1,0 +1,10 @@
+{
+  "case_id": "case-03-external-api",
+  "language": "en",
+  "expected_category": "external_dependency_failure",
+  "expected_severity": "SEV-2",
+  "expected_root_cause_keywords": ["payment-gateway", "503", "upstream"],
+  "expected_evidence_min": 3,
+  "expected_unknowns": ["provider_root_cause"],
+  "expect_inconclusive": false
+}

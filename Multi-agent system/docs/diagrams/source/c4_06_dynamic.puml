@@ -1,0 +1,21 @@
+@startuml
+!include <C4/C4_Dynamic>
+
+title Dynamic Diagram — LangGraph Incident Analysis Flow
+
+Person(user, "Engineer")
+Container(graph, "LangGraph StateGraph", "Python")
+Component(intake, "Ingestion & Triage", "Deterministic")
+Component(inv, "Investigator Agent", "qwen3:0.6b")
+Component(ver, "Verification Agent", "granite3.3:2b")
+Component(pm, "Postmortem & Validator", "qwen3:0.6b + Python")
+ContainerDb(obs, "Observability & Memory", "SQLite + JSONL")
+
+Rel(user, graph, "1. analyze <incident_dir>")
+Rel(graph, intake, "2. Parse, redact, build Evidence Registry & triage")
+Rel(graph, inv, "3. Generate hypotheses & timeline with EV IDs")
+Rel(graph, ver, "4. Audit claims & citations on distinct family")
+Rel(ver, inv, "5a. [REVISE and retry_count==0] Retry once")
+Rel(ver, pm, "5b. [PASS or retry exhausted] Draft 15-section report")
+Rel(pm, obs, "6. Persist spans, metrics, and postmortem.md")
+@enduml

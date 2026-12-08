@@ -1,0 +1,4 @@
+2026-11-28T15:00:00Z INFO service=api-gateway msg="Healthcheck /healthz returned HTTP 200 OK"
+2026-11-28T15:00:05Z ERROR service=checkout-service msg="orders-db connection pool timeout"
+2026-11-28T15:00:10Z INFO service=api-gateway msg="Synthetic probe reports nominal status"
+2026-11-28T15:00:15Z CRITICAL service=orders-db msg="orders-db deadlock detected on checkout write"

@@ -1,0 +1,177 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-provisioning
+  namespace: observability
+data:
+  datasources.yaml: |
+    apiVersion: 1
+    datasources:
+      - name: VictoriaMetrics
+        uid: victoriametrics
+        type: prometheus
+        access: proxy
+        url: http://victoriametrics.observability.svc.cluster.local:8428
+        isDefault: true
+      - name: Jaeger
+        uid: jaeger
+        type: jaeger
+        access: proxy
+        url: http://jaeger.observability.svc.cluster.local:16686
+      - name: VictoriaLogs
+        uid: victorialogs
+        type: victoriametrics-logs-datasource
+        access: proxy
+        url: http://victorialogs.observability.svc.cluster.local:9428
+  dashboards.yaml: |
+    apiVersion: 1
+    providers:
+      - name: 'shop-dashboards'
+        orgId: 1
+        folder: 'Distributed Shop'
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards
+  alerts.yaml: |
+    apiVersion: 1
+    groups:
+      - orgId: 1
+        name: DistributedShopAlerts
+        folder: Distributed Shop
+        interval: 30s
+        rules:
+          - uid: shop_high_5xx
+            title: High 5xx Error Rate (Circuit Breaker / Upstream Fault)
+            condition: C
+            data:
+              - refId: A
+                relativeTimeRange: { from: 120, to: 0 }
+                datasourceUid: victoriametrics
+                model:
+                  expr: sum(rate(istio_requests_total{response_code=~"5.*"}[1m]))
+                  refId: A
+              - refId: C
+                datasourceUid: __expr__
+                model:
+                  type: threshold
+                  expression: A
+                  conditions:
+                    - evaluator: { params: [0.1], type: gt }
+                  refId: C
+            for: 15s
+            annotations:
+              summary: "Зафиксирован всплеск 5xx ошибок в Service Mesh"
+          - uid: shop_rate_limit_burst
+            title: Rate Limiter 429 Triggered
+            condition: C
+            data:
+              - refId: A
+                relativeTimeRange: { from: 120, to: 0 }
+                datasourceUid: victoriametrics
+                model:
+                  expr: sum(rate(envoy_http_ratelimit_over_limit[1m]))
+                  refId: A
+              - refId: C
+                datasourceUid: __expr__
+                model:
+                  type: threshold
+                  expression: A
+                  conditions:
+                    - evaluator: { params: [0.05], type: gt }
+                  refId: C
+            for: 10s
+            annotations:
+              summary: "Сработал Envoy Rate Limiter (HTTP 429)"
+          - uid: shop_kafka_lag
+            title: High Kafka Consumer Lag
+            condition: C
+            data:
+              - refId: A
+                relativeTimeRange: { from: 120, to: 0 }
+                datasourceUid: victoriametrics
+                model:
+                  expr: sum(kafka_consumergroup_lag)
+                  refId: A
+              - refId: C
+                datasourceUid: __expr__
+                model:
+                  type: threshold
+                  expression: A
+                  conditions:
+                    - evaluator: { params: [50], type: gt }
+                  refId: C
+            for: 30s
+            annotations:
+              summary: "Рост отставания консьюмеров Kafka (> 50 сообщений)"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: grafana
+  namespace: observability
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: grafana
+  template:
+    metadata:
+      labels:
+        app: grafana
+    spec:
+      containers:
+        - name: grafana
+          image: grafana/grafana:11.3.0
+          env:
+            - name: GF_AUTH_ANONYMOUS_ENABLED
+              value: "true"
+            - name: GF_AUTH_ANONYMOUS_ORG_ROLE
+              value: "Admin"
+            - name: GF_INSTALL_PLUGINS
+              value: "victoriametrics-logs-datasource"
+          ports:
+            - name: http
+              containerPort: 3000
+          resources:
+            requests:
+              cpu: 30m
+              memory: 96Mi
+            limits:
+              cpu: 250m
+              memory: 192Mi
+          volumeMounts:
+            - name: provisioning-ds
+              mountPath: /etc/grafana/provisioning/datasources/datasources.yaml
+              subPath: datasources.yaml
+            - name: provisioning-ds
+              mountPath: /etc/grafana/provisioning/dashboards/dashboards.yaml
+              subPath: dashboards.yaml
+            - name: provisioning-ds
+              mountPath: /etc/grafana/provisioning/alerting/alerts.yaml
+              subPath: alerts.yaml
+            - name: dashboards
+              mountPath: /var/lib/grafana/dashboards
+      volumes:
+        - name: provisioning-ds
+          configMap:
+            name: grafana-provisioning
+        - name: dashboards
+          configMap:
+            name: grafana-dashboards
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: grafana
+  namespace: observability
+spec:
+  type: NodePort
+  ports:
+    - name: http
+      port: 3000
+      targetPort: 3000
+      nodePort: 30081
+  selector:
+    app: grafana

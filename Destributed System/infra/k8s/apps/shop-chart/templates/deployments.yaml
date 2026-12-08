@@ -1,0 +1,216 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.services.inventory.name }}
+  labels:
+    app: {{ .Values.services.inventory.name }}
+    version: v1
+spec:
+  replicas: {{ .Values.services.inventory.replicas }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 0
+  selector:
+    matchLabels:
+      app: {{ .Values.services.inventory.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.services.inventory.name }}
+        version: v1
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: {{ .Values.services.inventory.port | quote }}
+        prometheus.io/path: "/actuator/prometheus"
+        sidecar.istio.io/proxyCPU: "50m"
+        sidecar.istio.io/proxyMemory: "96Mi"
+        sidecar.istio.io/proxyCPULimit: "250m"
+        sidecar.istio.io/proxyMemoryLimit: "140Mi"
+    spec:
+      containers:
+        - name: {{ .Values.services.inventory.name }}
+          image: {{ .Values.services.inventory.image }}
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: {{ .Values.services.inventory.port }}
+          envFrom:
+            - configMapRef:
+                name: shop-common-config
+          env:
+            - name: JAVA_TOOL_OPTIONS
+              value: {{ .Values.services.inventory.javaToolOptions | quote }}
+            - name: DB_URL
+              value: "jdbc:postgresql://{{ .Values.global.postgresHost }}:{{ .Values.global.postgresPort }}/inventory_db"
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: {{ .Values.services.inventory.port }}
+            initialDelaySeconds: 20
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 48
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: {{ .Values.services.inventory.port }}
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: {{ .Values.services.inventory.port }}
+            initialDelaySeconds: 20
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 6
+          resources:
+            {{- toYaml .Values.services.inventory.resources | nindent 12 }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.services.order.name }}
+  labels:
+    app: {{ .Values.services.order.name }}
+    version: v1
+spec:
+  replicas: {{ .Values.services.order.replicas }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 0
+  selector:
+    matchLabels:
+      app: {{ .Values.services.order.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.services.order.name }}
+        version: v1
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: {{ .Values.services.order.port | quote }}
+        prometheus.io/path: "/actuator/prometheus"
+        sidecar.istio.io/proxyCPU: "50m"
+        sidecar.istio.io/proxyMemory: "96Mi"
+        sidecar.istio.io/proxyCPULimit: "250m"
+        sidecar.istio.io/proxyMemoryLimit: "140Mi"
+    spec:
+      containers:
+        - name: {{ .Values.services.order.name }}
+          image: {{ .Values.services.order.image }}
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: {{ .Values.services.order.port }}
+          envFrom:
+            - configMapRef:
+                name: shop-common-config
+          env:
+            - name: JAVA_TOOL_OPTIONS
+              value: {{ .Values.services.order.javaToolOptions | quote }}
+            - name: DB_URL
+              value: "jdbc:postgresql://{{ .Values.global.postgresHost }}:{{ .Values.global.postgresPort }}/orders_db"
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: {{ .Values.services.order.port }}
+            initialDelaySeconds: 20
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 48
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: {{ .Values.services.order.port }}
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: {{ .Values.services.order.port }}
+            initialDelaySeconds: 20
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 6
+          resources:
+            {{- toYaml .Values.services.order.resources | nindent 12 }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.services.analytics.name }}
+  labels:
+    app: {{ .Values.services.analytics.name }}
+    version: v1
+spec:
+  replicas: {{ .Values.services.analytics.replicas }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 0
+  selector:
+    matchLabels:
+      app: {{ .Values.services.analytics.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.services.analytics.name }}
+        version: v1
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: {{ .Values.services.analytics.port | quote }}
+        prometheus.io/path: "/actuator/prometheus"
+        sidecar.istio.io/proxyCPU: "40m"
+        sidecar.istio.io/proxyMemory: "80Mi"
+        sidecar.istio.io/proxyCPULimit: "200m"
+        sidecar.istio.io/proxyMemoryLimit: "128Mi"
+    spec:
+      containers:
+        - name: {{ .Values.services.analytics.name }}
+          image: {{ .Values.services.analytics.image }}
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: {{ .Values.services.analytics.port }}
+          envFrom:
+            - configMapRef:
+                name: shop-common-config
+          env:
+            - name: JAVA_TOOL_OPTIONS
+              value: {{ .Values.services.analytics.javaToolOptions | quote }}
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: {{ .Values.services.analytics.port }}
+            initialDelaySeconds: 20
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 48
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: {{ .Values.services.analytics.port }}
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: {{ .Values.services.analytics.port }}
+            initialDelaySeconds: 20
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 6
+          resources:
+            {{- toYaml .Values.services.analytics.resources | nindent 12 }}

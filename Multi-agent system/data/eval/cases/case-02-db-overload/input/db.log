@@ -1,0 +1,5 @@
+2026-11-28T11:00:01Z WARN service=orders-db msg="slow query on table orders duration=4200ms"
+2026-11-28T11:00:25Z ERROR service=orders-db msg="lock wait timeout exceeded on orders table"
+2026-11-28T11:00:40Z ERROR service=orders-db msg="too many connections (100/100)"
+2026-11-28T11:00:55Z ERROR service=checkout-service msg="orders-db pool exhausted"
+2026-11-28T11:01:10Z CRITICAL service=orders-db msg="CPU 99% and active lock contention blocking writes"

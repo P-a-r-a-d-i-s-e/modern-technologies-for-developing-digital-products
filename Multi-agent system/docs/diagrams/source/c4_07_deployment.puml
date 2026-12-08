@@ -1,0 +1,25 @@
+@startuml
+!include <C4/C4_Deployment>
+
+title Deployment Diagram — Windows 10 Pro Target Host (8 GB RAM)
+
+Deployment_Node(host, "User Workstation", "Windows 10 Pro 64-bit, i3-6100U (2C/4T), 8 GB RAM, 940MX 2 GB") {
+    Deployment_Node(py_env, "Python 3.11 Virtual Environment (.venv)", "CPU-first CLI process") {
+        Container(cli_app, "incident-analyst CLI", "LangGraph + Pydantic + OpenTelemetry")
+    }
+    Deployment_Node(ollama_proc, "Local Ollama Service", "127.0.0.1:11434 (Windows 10 22H2+ required)") {
+        Container(model_mem, "Single Active Model Slot", "keep_alive=0; qwen3:0.6b OR granite3.3:2b")
+    }
+    Deployment_Node(ntfs, "Local NTFS Storage (60 GB SSD / 100+ GB HDD)") {
+        ContainerDb(sqlite_files, "SQLite & JSONL", "var/memory.db, checkpoints.db, spans.jsonl")
+        Container(reports_fs, "Restricted Output Dir", "reports/<incident_id>/")
+    }
+    Deployment_Node(wsb, "Optional Windows Sandbox (.wsb)", "Offline mock demo isolation only (2 GB VM cap)") {
+        Container(wsb_demo, "incident-analyst demo --offline", "Read-only mapped repo, no network")
+    }
+}
+
+Rel(cli_app, model_mem, "Sequential HTTP JSON", "localhost:11434")
+Rel(cli_app, sqlite_files, "Reads/Writes local state", "File I/O")
+Rel(cli_app, reports_fs, "Writes validated reports", "File I/O")
+@enduml

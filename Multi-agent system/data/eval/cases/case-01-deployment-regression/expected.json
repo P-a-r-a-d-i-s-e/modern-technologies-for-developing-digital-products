@@ -1,0 +1,10 @@
+{
+  "case_id": "case-01-deployment-regression",
+  "language": "en",
+  "expected_category": "deployment_regression",
+  "expected_severity": "SEV-1",
+  "expected_root_cause_keywords": ["v2.14.0", "pool", "deployment"],
+  "expected_evidence_min": 4,
+  "expected_unknowns": ["affected_user_count"],
+  "expect_inconclusive": false
+}
